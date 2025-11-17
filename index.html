@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>$MINE ASX - CPU Clicker</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap');
+    body {
+      margin: 0; padding: 0; background: #0f0f1a; color: #fff;
+      font-family: 'Orbitron', sans-serif; text-align: center;
+      overflow: hidden;
+    }
+    .container { max-width: 500px; margin: 20px auto; padding: 20px; }
+    h1 { font-size: 2.5em; color: #00ff88; text-shadow: 0 0 10px #00ff88; }
+    .cpu { width: 200px; height: 200px; margin: 30px auto; cursor: pointer;
+            background: url('https://i.ibb.co/9yKx0nK/cpu-asx.png') center/contain no-repeat;
+            transition: transform 0.1s; }
+    .cpu:active { transform: scale(0.9); }
+    .stats { display: flex; justify-content: space-around; margin: 20px 0; font-size: 1.2em; }
+    .btn { background: #ff6b00; padding: 15px 30px; font-size: 1.3em; border: none;
+           border-radius: 50px; color: white; cursor: pointer; margin: 10px;
+           box-shadow: 0 0 20px #ff6b00; }
+    .btn:hover { background: #ff8c33; }
+    .user { position: absolute; top: 20px; left: 20px; font-size: 0.9em; }
+    .mine { color: #00ff88; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="user">
+    <p><strong>Santiago</strong><br>santiab222@gmail.com</p>
+  </div>
+
+  <div class="container">
+    <h1>$MINE ASX</h1>
+    <p>Clic en la CPU para minar</p>
+
+    <div class="cpu" id="cpu"></div>
+
+    <div class="stats">
+      <div><span id="hashrate">0</span> H/s</div>
+      <div><span id="mine">0</span> <span class="mine">$MINE</span></div>
+      <div>Nivel <span id="level">1</span></div>
+    </div>
+
+    <button class="btn" id="collect">COLECTAR</button>
+    <button class="btn" onclick="upgrade()">MEJORAR RIG ($100)</button>
+  </div>
+
+  <script>
+    let hashrate = 0;
+    let totalHash = 0;
+    let mine = 0;
+    let level = 1;
+    let clickPower = 1;
+
+    const cpu = document.getElementById('cpu');
+    const hashrateEl = document.getElementById('hashrate');
+    const mineEl = document.getElementById('mine');
+    const levelEl = document.getElementById('level');
+    const collectBtn = document.getElementById('collect');
+
+    // Cargar datos
+    const saved = localStorage.getItem('mineasx');
+    if (saved) {
+      const data = JSON.parse(saved);
+      hashrate = data.hashrate || 0;
+      mine = data.mine || 0;
+      level = data.level || 1;
+      clickPower = data.clickPower || 1;
+    }
+
+    function save() {
+      localStorage.setItem('mineasx', JSON.stringify({hashrate, mine, level, clickPower}));
+    }
+
+    function update() {
+      hashrateEl.textContent = hashrate;
+      mineEl.textContent = mine.toFixed(2);
+      levelEl.textContent = level;
+      collectBtn.style.background = mine >= 1 ? '#00ff88' : '#555';
+    }
+
+    cpu.addEventListener('click', () => {
+      totalHash += clickPower;
+      hashrate = Math.floor(totalHash / 10);
+      if (totalHash % 100 === 0) mine += 1;
+      update(); save();
+    });
+
+    collectBtn.addEventListener('click', () => {
+      if (mine >= 1) {
+        alert(`¡Recolectaste 1 $MINE! Total: ${mine}`);
+      }
+    });
+
+    function upgrade() {
+      if (mine >= 100) {
+        mine -= 100;
+        clickPower += 1;
+        level++;
+        alert(`¡Rig mejorado! Nivel ${level} | Poder: ${clickPower}`);
+        update(); save();
+      } else {
+        alert("Necesitas 100 $MINE");
+      }
+    }
+
+    // Auto-minado cada segundo
+    setInterval(() => {
+      if (hashrate > 0) {
+        totalHash += hashrate * 0.1;
+        if (Math.floor(totalHash) % 100 === 0) mine += 0.1;
+        update();
+      }
+    }, 1000);
+
+    update();
+  </script>
+</body>
+</html>
